@@ -1,11 +1,19 @@
 package controller;
 import model.Model;
 import view.BaseView;
+import java.time.LocalDate;
+import java.util.List;
+import model.Cultivo;
+import model.Familia;
+import model.HuertoException;
+import model.RepositoryException;
 
 public class Controller {
+    private Model modelo;
     private BaseView vista;
 
     public Controller(Model modelo, BaseView vista){
+        this.modelo = modelo;
         this.vista = vista;
     }
 
@@ -15,5 +23,13 @@ public class Controller {
 
     public void finalizar(){
         vista.finalizar();
+    }
+
+    public Cultivo agregarCultivo(String especie, Familia familia, String bancal, LocalDate fechaSiembra, int diasHastaCosecha, int riegoCadaDias) throws HuertoException, RepositoryException{
+        return modelo.agregarCultivo(especie, familia, bancal, fechaSiembra, diasHastaCosecha, riegoCadaDias);
+    }
+
+    public List<Cultivo> getCultivosOrdenadosPorFecha() throws RepositoryException {
+        return modelo.getCultivosOrdenadorPorFecha();
     }
 }
