@@ -13,8 +13,8 @@ public class InteractiveView extends BaseView{
     }
 
     @Override
-    public void mostrarError(String error){
-        System.out.println("[ERROR] " + error);
+    public void mostrarError(String mensaje){
+        System.out.println("[ERROR] " + mensaje);
     }
 
     @Override
