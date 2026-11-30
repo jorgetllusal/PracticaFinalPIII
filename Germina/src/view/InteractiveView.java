@@ -4,7 +4,7 @@ public class InteractiveView extends BaseView{
     @Override
     public void iniciar(){
         mostrarMensaje("Germina iniciado.");
-        controlador.finalizar();
+        controlador.iniciar();
     }
 
     @Override
