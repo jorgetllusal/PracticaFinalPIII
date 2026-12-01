@@ -58,4 +58,17 @@ public class Model {
             throw new HuertoException("Debe estar entre 1 y "+ diasHastaCosecha);
         }
     }
+
+    public List<String> getBancales() throws RepositoryException{
+        ArrayList<String> bancales = new ArrayList<>();
+        //
+        return bancales;
+    }
+
+    public List<Cultivo> getCultivosPorBancal(String bancal) throws RepositoryException{
+        //
+        ArrayList<Cultivo> resultado = new ArrayList<>();
+        //
+        return resultado;
+    }
 }
