@@ -1,5 +1,5 @@
 package view;
-import java.sql.Date;
+//import java.sql.Date;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
@@ -10,6 +10,8 @@ import model.Familia;
 import model.HuertoException;
 import model.RepositoryException;
 import java.util.UUID;
+
+import javax.swing.JSpinner.NumberEditor;
 
 public class InteractiveView extends BaseView{
     private Scanner sc;
@@ -277,22 +279,81 @@ public class InteractiveView extends BaseView{
     }
 
     private void modificarCultivo(Cultivo actual){
-        //
+        System.out.println("\n===MODIFICAR CULTIVO===");
+        System.out.println("Enter para no modificar");
+        try{
+            System.out.println("Especie [" + actual.getEspecie() +"] ");
+            String espTxt = sc.nextLine().trim();
+            String especie = espTxt.isEmpty() ? actual.getEspecie() : espTxt;
+
+            Familia familia = pedirFamiliaOpcional(actual.getFamilia());
+        
+            List<String> existentes = controlador.getBancales();
+            if(!existentes.isEmpty()){
+                System.out.println("Bancales existentes: "+ existentes);
+            }
+            System.out.println("Bancal ["+actual.getBancal()+ "]: ");
+            String bancalTxt = sc.nextLine().trim();
+            String bancal = bancalTxt.isEmpty() ? actual.getBancal() : bancalTxt;
+
+            LocalDate fechaSiembra = leerFechaOpcional("Fecha siembra ["+actual.getFechaSiembra().format(formatoFecha)+ "]: ", actual.getFechaSiembra());
+            
+            int diasCosecha = leerEnteroOpcionalEnRango("Dias hasta cosecha [" + actual.getDiasHastaCosecha() + "]: ", 1, 730, actual.getDiasHastaCosecha());
+            int riegoD = actual.getRiegoCadaDias() > diasCosecha ? diasCosecha : actual.getRiegoCadaDias();
+            int riegoCada = leerEnteroOpcionalEnRango("Regar cada días ["+ riegoD+"]: ", 1, diasCosecha, riegoD);
+        
+            controlador.modificarCultivo(actual.getId(), especie, familia, bancal, fechaSiembra, diasCosecha, riegoCada);
+            mostrarMensaje("Cultivo modificado");
+        } catch (HuertoException e){
+            mostrarError(e.getMessage());
+        } catch (RepositoryException e){
+            mostrarError(e.getMessage());
+        }
     }
 
     private Familia pedirFamiliaOpcional(Familia actual){
         Familia[] familias = Familia.values();
-        //
-        return actual;
+        System.out.println("Familias: ");
+        for(int i=0;i<familias.length; i++){
+            System.out.println((i+1)+". "+familias[i] + " (" + familias[i].getEjemplos() + ")");
+        }
+        int numActual = actual.ordinal() + 1;
+        int sel = leerEnteroOpcionalEnRango("Elige familia ["+numActual + " -"  + actual+"]: ", 1, familias.length, numActual);
+        return familias[sel-1];
     }
 
-    private int leerEnteroOpcionalEnRango(String mensaje, int min, int max){
-        //
-        return -1;
+    private int leerEnteroOpcionalEnRango(String mensaje, int min, int max, int valorActual){
+        while (true){
+            System.out.println(mensaje);
+            String entrada = sc.nextLine().trim();
+            if (entrada.isEmpty()){
+                return valorActual;
+            }
+            try{
+                int n = Integer.parseInt(entrada);
+                if(n >=min && n<= max){
+                    return n;
+                }
+                System.out.println("Debe ser entero");
+            } catch (NumberFormatException e){
+                System.out.println("Introduce entero o enter");
+            }
+        }
     }
 
     private LocalDate leerFechaOpcional(String mensaje, LocalDate actual){
-        //
+        while (true){
+            System.out.print(mensaje);
+            String entrada = sc.nextLine().trim();
+            if (entrada.isEmpty()){
+                return valorActual;
+            }
+            try{
+                return LocalDate.parse(entrada, formatoFecha);
+            } catch (DateTimeParseException e){
+                System.out.println("Debe ser dd/mm/yyyy");
+            }
+        }
         return actual;
     }
 }
