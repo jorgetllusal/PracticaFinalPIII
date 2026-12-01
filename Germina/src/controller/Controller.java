@@ -32,4 +32,12 @@ public class Controller {
     public List<Cultivo> getCultivosOrdenadosPorFecha() throws RepositoryException {
         return modelo.getCultivosOrdenadorPorFecha();
     }
+
+    public List<String> getBancales() throws RepositoryException {
+        return modelo.getBancales();
+    }
+
+    public List<Cultivo> getCultivosPorBancal(String bancal) throws RepositoryException{
+        return modelo.getCultivosPorBancal(bancal);
+    }
 }
