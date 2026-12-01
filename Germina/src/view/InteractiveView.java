@@ -26,15 +26,19 @@ public class InteractiveView extends BaseView{
             System.out.println("\n=== Germina ===");
             System.out.println("1. Nuevo cultivo");
             System.out.println("2. Listar todos los cultivos");
+            System.out.println("3. Listar cultivos por bancal");
             System.out.println("0. Salir");
 
-            int op = leerEnteroEnRango("Elige una opcion: ", 0, 2);
+            int op = leerEnteroEnRango("Elige una opcion: ", 0, 3);
             switch (op){
                 case 1:
                     nuevoCultivo();
                     break;
                 case 2:
                     listarTodos();
+                    break;
+                case 3:
+                    listarPorBancal();
                     break;
                 case 0:
                     controlador.finalizar();
@@ -66,7 +70,7 @@ public class InteractiveView extends BaseView{
         System.out.println("\n=== NUEVO CULTIVO ===");
         String especie = leerTextoNoVacio("Especie: ");
         Familia familia = pedirFamilia();
-        String bancal = leerTextoNoVacio("Bancal: ");
+        String bancal = pedirBancal();
         LocalDate fechaSiembra = leerFecha("Fecha de siembra: ");
         int diasHastaCosecha = leerEnteroEnRango("Dias hasta cosecha: ", 1, 730);
         int riegoCadaDias = leerEnteroEnRango("Regar cada cuantos días: ", 1, diasHastaCosecha);
@@ -147,6 +151,47 @@ public class InteractiveView extends BaseView{
             } catch (DateTimeParseException e){
                 System.out.println("Debe ser formato dd/mm/yyyy");
             }
+        }
+    }
+
+    private String pedirBancal() throws RepositoryException{
+        List<String> ex = controlador.getBancales();
+        if (!ex.isEmpty()){
+            System.out.println("Bancales: " + ex);
+        }
+        return leerTextoNoVacio("Bancal: ");
+    }
+
+    private void listarPorBancal(){
+        System.out.println("\n=== LISTAR POR BANCAL ===");
+        try{
+            List<String> bancales = controlador.getBancales();
+            if (bancales.isEmpty()){
+                mostrarMensaje("No hay bancales");
+                return;
+            }
+            for (int i = 0; i<bancales.size();i++){
+                System.out.println((i+1)+". "+bancales.get(i));
+            }
+            System.out.println("0. Volver");
+
+            int sel = leerEnteroEnRango("Elige bancal: ", 0, bancales.size());
+            if (sel ==0){
+                return;
+            }
+            
+            String elegido = bancales.get(sel-1);
+            List<Cultivo> lista = controlador.getCultivosPorBancal(elegido);
+            System.out.println("\n===CULTIVOS===");
+            for (int i=0;i<lista.size(); i++){
+                Cultivo c = lista.get(i);
+                System.out.println((i+1)+ ". " + c.getEspecie() + " | " +
+                c.getFamilia() + " | Bancal: " +c.getBancal()+ " | Siembra: " +
+                c.getFechaSiembra().format(formatoFecha) + " | Cosecha: " +
+                c.getFechaCosecha().format(formatoFecha));
+            }
+        } catch (RepositoryException e){
+            mostrarError(e.getMessage());
         }
     }
 }
