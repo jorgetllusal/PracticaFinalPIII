@@ -9,6 +9,7 @@ import model.Cultivo;
 import model.Familia;
 import model.HuertoException;
 import model.RepositoryException;
+import java.util.UUID;
 
 public class InteractiveView extends BaseView{
     private Scanner sc;
@@ -89,17 +90,8 @@ public class InteractiveView extends BaseView{
         System.out.println("\n=== CULTIVOS ===");
         try{
             List<Cultivo> lista = controlador.getCultivosOrdenadosPorFecha();
-            if (lista.isEmpty()){
-                mostrarMensaje("No hay cultivos");
-                return;
-            }
-            for (int i=0;i<lista.size(); i++){
-                Cultivo c = lista.get(i);
-                System.out.println((i+1)+ ". " + c.getEspecie() + " | " +
-                c.getFamilia() + " | Bancal: " +c.getBancal()+ " | Siembra: " +
-                c.getFechaSiembra().format(formatoFecha) + " | Cosecha: " +
-                c.getFechaCosecha().format(formatoFecha));
-            }
+            mostrarLista(lista);
+            
         } catch (RepositoryException e){
             mostrarError(e.getMessage());
         }
@@ -183,15 +175,55 @@ public class InteractiveView extends BaseView{
             String elegido = bancales.get(sel-1);
             List<Cultivo> lista = controlador.getCultivosPorBancal(elegido);
             System.out.println("\n===CULTIVOS===");
-            for (int i=0;i<lista.size(); i++){
-                Cultivo c = lista.get(i);
-                System.out.println((i+1)+ ". " + c.getEspecie() + " | " +
-                c.getFamilia() + " | Bancal: " +c.getBancal()+ " | Siembra: " +
-                c.getFechaSiembra().format(formatoFecha) + " | Cosecha: " +
-                c.getFechaCosecha().format(formatoFecha));
-            }
+            mostrarLista(lista);
         } catch (RepositoryException e){
             mostrarError(e.getMessage());
         }
+    }
+
+    private void mostrarLista(List<Cultivo> lista){ 
+        if (lista.isEmpty()){
+            mostrarMensaje("No hay cultivos");
+            return;
+        }
+        for (int i=0;i<lista.size(); i++){
+            Cultivo c = lista.get(i);
+            String estado = c.isCosechado() ? "COSECHADO" : "EN CULTIVO";
+            System.out.println((i+1)+ ". " + c.getEspecie() + " | " +
+            c.getFamilia() + " | Bancal: " +c.getBancal()+ " | Siembra: " +
+            c.getFechaSiembra().format(formatoFecha) + " | Cosecha: " +
+            c.getFechaCosecha().format(formatoFecha));
+        }
+        System.out.println("0.Volver");
+
+        int sel = leerEnteroEnRango("Selecciona cultivo: ", 0, lista.size());
+        if (sel>0){
+            verCultivo(lista.get(sel-1).getId());
+        }
+    }
+
+    private void verCultivo(UUID cultivoId){
+        boolean salir = false;
+        while(!salir){
+            try{
+                //
+            } catch (HuertoException e){
+                mostrarError(e.getMessage());
+                salir = true;
+            } catch (RepositoryException e){
+                mostrarError(e.getMessage());
+                salir = true;
+            }
+        }
+    }
+
+    private boolean eliminarCultivo(Cultivo c){
+        //
+        return false;
+    }
+
+    private boolean leerConfirmacion(String mensaje){
+        //
+        return false;
     }
 }
