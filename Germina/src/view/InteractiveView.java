@@ -206,7 +206,34 @@ public class InteractiveView extends BaseView{
         boolean salir = false;
         while(!salir){
             try{
-                //
+                Cultivo c = controlador.getCultivoPorId(cultivoId);
+                System.out.println("\n===CULTIVO===");
+                System.out.println("Especie:       "+c.getEspecie());
+                System.out.println("Familia:       "+c.getFamilia());
+                System.out.println("Bancal:        "+c.getBancal());
+                System.out.println("Fecha siembra: "+c.getFechaSiembra().format(formatoFecha));
+                System.out.println("Fecha cosecha: "+c.getFechaCosecha().format(formatoFecha));
+                System.out.println("Riego cada:        "+c.getRiegoCadaDias() + " dias");
+                System.out.println("Estado:        "+(c.isCosechado() ? "COSECHADO" : "EN CULTIVO"));
+
+                System.out.println("\n1. Eliminar cultivo");
+                System.out.println("0. Volver");
+
+                int op = leerEnteroEnRango("Opcion: ", 0, 1);
+
+                switch (op){
+                    case 1:
+                        if(eliminarCultivo(c)) {
+                            salir = true;
+                        }
+                        break;
+                    case 0:
+                        salir = true;
+                        break;
+                    default:
+                        mostrarError("Opción incorrecta");
+                        break;
+                }
             } catch (HuertoException e){
                 mostrarError(e.getMessage());
                 salir = true;
@@ -218,12 +245,30 @@ public class InteractiveView extends BaseView{
     }
 
     private boolean eliminarCultivo(Cultivo c){
-        //
-        return false;
+        if(!leerConfirmacion("¿Eliminar? (s/n): ")){
+            mostrarMensaje("Cancelado");
+            return false
+        }
+        try{
+            controlador.eliminarCultivo(c.getId());
+            mostrarMensaje("Eliminado");
+            return true;
+        } catch (HuertoException e){
+            mostrarError(e.getMessage());
+            return false;
+        } catch (RepositoryException e){
+            mostrarError(e.getMessage());
+            return false;
+        }
     }
 
     private boolean leerConfirmacion(String mensaje){
-        //
-        return false;
+        while(true){
+            System.out.println(mensaje);
+            String res = sc.nextLine().trim();
+            if (res.equalsIgnoreCase("s")) return true;
+            if (res.equalsIgnoreCase("n")) return false;
+            System.out.println("Debe ser 's' o 'n' ");
+        }
     }
 }
