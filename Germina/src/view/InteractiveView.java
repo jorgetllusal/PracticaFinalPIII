@@ -346,7 +346,7 @@ public class InteractiveView extends BaseView{
             System.out.print(mensaje);
             String entrada = sc.nextLine().trim();
             if (entrada.isEmpty()){
-                return valorActual;
+                return actual;
             }
             try{
                 return LocalDate.parse(entrada, formatoFecha);
@@ -354,6 +354,5 @@ public class InteractiveView extends BaseView{
                 System.out.println("Debe ser dd/mm/yyyy");
             }
         }
-        return actual;
     }
 }
