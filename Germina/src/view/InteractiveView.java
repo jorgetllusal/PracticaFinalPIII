@@ -34,7 +34,7 @@ public class InteractiveView extends BaseView{
                     nuevoCultivo();
                     break;
                 case 2:
-                    modificarCultivo();
+                    listarTodos();
                     break;
                 case 0:
                     controlador.finalizar();
@@ -63,26 +63,90 @@ public class InteractiveView extends BaseView{
     }
 
     private void nuevoCultivo(){
-
+        System.out.println("\n=== NUEVO CULTIVO ===");
+        String especie = leerTextoNoVacio("Especie: ");
+        Familia familia = pedirFamilia();
+        String bancal = leerTextoNoVacio("Bancal: ");
+        LocalDate fechaSiembra = leerFecha("Fecha de siembra: ");
+        int diasHastaCosecha = leerEnteroEnRango("Dias hasta cosecha: ", 1, 730);
+        int riegoCadaDias = leerEnteroEnRango("Regar cada cuantos días: ", 1, diasHastaCosecha);
+    
+        try{
+            Cultivo creado = controlador.agregarCultivo(especie, familia, bancal, fechaSiembra, diasHastaCosecha, riegoCadaDias);
+            mostrarMensaje("Cultivo creado");
+        } catch (HuertoException e){
+            mostrarError(e.getMessage());
+        } catch (RepositoryException e){
+            mostrarError(e.getMessage());
+        }
     }
 
     private void listarTodos(){
-
+        System.out.println("\n=== CULTIVOS ===");
+        try{
+            List<Cultivo> lista = controlador.getCultivosOrdenadosPorFecha();
+            if (lista.isEmpty()){
+                mostrarMensaje("No hay cultivos");
+                return;
+            }
+            for (int i=0;i<lista.size(); i++){
+                Cultivo c = lista.get(i);
+                System.out.println((i+1)+ ". " + c.getEspecie() + " | " +
+                c.getFamilia() + " | Bancal: " +c.getBancal()+ " | Siembra: " +
+                c.getFechaSiembra().format(formatoFecha) + " | Cosecha: " +
+                c.getFechaCosecha().format(formatoFecha));
+            }
+        } catch (RepositoryException e){
+            mostrarError(e.getMessage());
+        }
     }
 
     private Familia pedirFamilia(){
-
+        Familia[] familias = Familia.values();
+        System.out.println("\n===FAMILIAS===:");
+        for (int i = 0; i<familias.length; i++){
+            System.out.println((i+1)+". "+familias[i] + " ("+ familias[i].getEjemplos()+ ")");
+        }
+        int sel = leerEnteroEnRango("Elige familia: ", 1, familias.length);
+        return familias[sel-1];
     }
 
     private String leerTextoNoVacio(String mensaje){
-
+        while (true) {
+            System.out.print(mensaje);
+            String texto = sc.nextLine().trim();
+            if (!texto.isEmpty()){
+                return texto;
+            }
+            System.out.println("No puede ser vacío");
+        }
     }
 
     private int leerEnteroEnRango(String mensaje, int min, int max){
-
+        while (true) {
+            System.out.print(mensaje);
+            String entrada = sc.nextLine().trim();
+            try{
+                int num = Integer.parseInt(entrada);
+                if (num >= min && num<= max){
+                    return num;
+                }
+                System.out.println("Debe estar entre "+ min+" y "+max);
+            } catch (NumberFormatException e){
+                System.out.println("Debe ser número entero");
+            }
+        }
     }
 
     private LocalDate leerFecha(String mensaje){
-        
+        while (true){
+            System.out.print(mensaje);
+            String entrada = sc.nextLine().trim();
+            try{
+                return LocalDate.parse(entrada, formatoFecha);
+            } catch (DateTimeParseException e){
+                System.out.println("Debe ser formato dd/mm/yyyy");
+            }
+        }
     }
 }
