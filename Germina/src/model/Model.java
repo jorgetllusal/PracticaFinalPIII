@@ -61,14 +61,25 @@ public class Model {
 
     public List<String> getBancales() throws RepositoryException{
         ArrayList<String> bancales = new ArrayList<>();
-        //
+        for (Cultivo c : repositorio.getTodosLosCultivos()){
+            String b = c.getBancal();
+            if (b !=null && !b.isEmpty() && !bancales.contains(b)){
+                bancales.add(b);
+            }
+            Collections.sort(bancales);
+            return bancales;
+        }
         return bancales;
     }
 
     public List<Cultivo> getCultivosPorBancal(String bancal) throws RepositoryException{
-        //
+        String bancalN = normalizarBancal(bancal);
         ArrayList<Cultivo> resultado = new ArrayList<>();
-        //
+        for (Cultivo c : getCultivosOrdenadorPorFecha()){
+            if (bancalN.equals(c.getBancal())){
+                resultado.add(c);
+            }
+        }
         return resultado;
     }
 }
