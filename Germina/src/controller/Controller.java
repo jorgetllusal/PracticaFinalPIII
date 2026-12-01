@@ -49,4 +49,8 @@ public class Controller {
     public void eliminarCultivo(UUID cultivoId) throws HuertoException, RepositoryException{
         modelo.eliminarCultivo(cultivoId);
     }
+
+    public void modificarCultivo(UUID cultivoId, String especie, Familia familia, String bancal, LocalDate fechaSiembra, int diasHastaCosecha, int riegoCadaDias) throws HuertoException, RepositoryException{
+        modelo.modificarCultivo(cultivoId, especie, familia, bancal, fechaSiembra, diasHastaCosecha, riegoCadaDias);
+    }
 }

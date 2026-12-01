@@ -100,4 +100,19 @@ public class Model {
         Cultivo c = getCultivoPorId(cultivoId);
         repositorio.eliminarCultivo(c);
     }
+
+    public void modificarCultivo(UUID cultivoId, String especie, Familia familia, String bancal, LocalDate fechaSiembra, int diasHastaCosecha, int riegoCadaDias) throws HuertoException, RepositoryException{
+        Cultivo c = getCultivoPorId(cultivoId);
+        String bancalN = normalizarBancal(bancal);
+        validarDatosCultivo(especie, familia, bancalN, fechaSiembra, diasHastaCosecha, riegoCadaDias);
+        
+        c.setEspecie(especie.trim());
+        c.setFamilia(familia);
+        c.setBancal(bancalN);
+        c.setFechaSiembra(fechaSiembra);
+        c.setDiasHastaCosecha(diasHastaCosecha);
+        c.setRiegoCadaDias(riegoCadaDias);
+
+        repositorio.modificarCultivo(c);
+    }
 }

@@ -77,7 +77,7 @@ public class InteractiveView extends BaseView{
             int diasHastaCosecha = leerEnteroEnRango("Dias hasta cosecha: ", 1, 730);
             int riegoCadaDias = leerEnteroEnRango("Regar cada cuantos días: ", 1, diasHastaCosecha);
 
-            Cultivo creado = controlador.agregarCultivo(especie, familia, bancal, fechaSiembra, diasHastaCosecha, riegoCadaDias);
+            controlador.agregarCultivo(especie, familia, bancal, fechaSiembra, diasHastaCosecha, riegoCadaDias);
             mostrarMensaje("Cultivo creado");
         } catch (HuertoException e){
             mostrarError(e.getMessage());
@@ -192,7 +192,7 @@ public class InteractiveView extends BaseView{
             System.out.println((i+1)+ ". " + c.getEspecie() + " | " +
             c.getFamilia() + " | Bancal: " +c.getBancal()+ " | Siembra: " +
             c.getFechaSiembra().format(formatoFecha) + " | Cosecha: " +
-            c.getFechaCosecha().format(formatoFecha));
+            c.getFechaCosecha().format(formatoFecha) + " | Estado: " + estado);
         }
         System.out.println("0.Volver");
 
@@ -216,13 +216,17 @@ public class InteractiveView extends BaseView{
                 System.out.println("Riego cada:        "+c.getRiegoCadaDias() + " dias");
                 System.out.println("Estado:        "+(c.isCosechado() ? "COSECHADO" : "EN CULTIVO"));
 
-                System.out.println("\n1. Eliminar cultivo");
+                System.out.println("\n1. Modificar cultivo");
+                System.out.println("2. Eliminar cultivo");
                 System.out.println("0. Volver");
 
-                int op = leerEnteroEnRango("Opcion: ", 0, 1);
+                int op = leerEnteroEnRango("Opcion: ", 0, 2);
 
                 switch (op){
                     case 1:
+                        modificarCultivo(c);
+                        break;
+                    case 2:
                         if(eliminarCultivo(c)) {
                             salir = true;
                         }
@@ -247,7 +251,7 @@ public class InteractiveView extends BaseView{
     private boolean eliminarCultivo(Cultivo c){
         if(!leerConfirmacion("¿Eliminar? (s/n): ")){
             mostrarMensaje("Cancelado");
-            return false
+            return false;
         }
         try{
             controlador.eliminarCultivo(c.getId());
@@ -270,5 +274,25 @@ public class InteractiveView extends BaseView{
             if (res.equalsIgnoreCase("n")) return false;
             System.out.println("Debe ser 's' o 'n' ");
         }
+    }
+
+    private void modificarCultivo(Cultivo actual){
+        //
+    }
+
+    private Familia pedirFamiliaOpcional(Familia actual){
+        Familia[] familias = Familia.values();
+        //
+        return actual;
+    }
+
+    private int leerEnteroOpcionalEnRango(String mensaje, int min, int max){
+        //
+        return -1;
+    }
+
+    private LocalDate leerFechaOpcional(String mensaje, LocalDate actual){
+        //
+        return actual;
     }
 }
