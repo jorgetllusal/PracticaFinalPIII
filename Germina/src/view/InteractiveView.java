@@ -68,14 +68,14 @@ public class InteractiveView extends BaseView{
 
     private void nuevoCultivo(){
         System.out.println("\n=== NUEVO CULTIVO ===");
-        String especie = leerTextoNoVacio("Especie: ");
-        Familia familia = pedirFamilia();
-        String bancal = pedirBancal();
-        LocalDate fechaSiembra = leerFecha("Fecha de siembra: ");
-        int diasHastaCosecha = leerEnteroEnRango("Dias hasta cosecha: ", 1, 730);
-        int riegoCadaDias = leerEnteroEnRango("Regar cada cuantos días: ", 1, diasHastaCosecha);
-    
         try{
+            String especie = leerTextoNoVacio("Especie: ");
+            Familia familia = pedirFamilia();
+            String bancal = pedirBancal();
+            LocalDate fechaSiembra = leerFecha("Fecha de siembra: ");
+            int diasHastaCosecha = leerEnteroEnRango("Dias hasta cosecha: ", 1, 730);
+            int riegoCadaDias = leerEnteroEnRango("Regar cada cuantos días: ", 1, diasHastaCosecha);
+
             Cultivo creado = controlador.agregarCultivo(especie, familia, bancal, fechaSiembra, diasHastaCosecha, riegoCadaDias);
             mostrarMensaje("Cultivo creado");
         } catch (HuertoException e){
