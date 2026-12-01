@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Collections;
 import java.util.Comparator;
+import java.util.UUID;
 
 public class Model {
     private IRepository repositorio;
@@ -81,5 +82,22 @@ public class Model {
             }
         }
         return resultado;
+    }
+
+    public Cultivo getCultivoPorId(UUID cultivoId) throws HuertoException, RepositoryException{
+        if (cultivoId == null){
+            throw new HuertoException("No válido");
+        }
+        for(Cultivo c : repositorio.getTodosLosCultivos()){
+            if(cultivoId.equals(c.getId())){
+                return c;
+            }
+        }
+        throw new HuertoException("No se encuentra el cultivo");
+    }
+
+    public void eliminarCultivo(UUID cultivoId) throws HuertoException, RepositoryException{
+        Cultivo c = getCultivoPorId(cultivoId);
+        repositorio.eliminarCultivo(c);
     }
 }

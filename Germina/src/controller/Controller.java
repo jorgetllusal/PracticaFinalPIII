@@ -7,6 +7,7 @@ import model.Cultivo;
 import model.Familia;
 import model.HuertoException;
 import model.RepositoryException;
+import java.util.UUID;
 
 public class Controller {
     private Model modelo;
@@ -39,5 +40,13 @@ public class Controller {
 
     public List<Cultivo> getCultivosPorBancal(String bancal) throws RepositoryException{
         return modelo.getCultivosPorBancal(bancal);
+    }
+
+    public Cultivo getCultivoPorId(UUID cultivoId) throws HuertoException, RepositoryException{
+        return modelo.getCultivoPorId(cultivoId);
+    }
+
+    public void eliminarCultivo(UUID cultivoId) throws HuertoException, RepositoryException{
+        modelo.eliminarCultivo(cultivoId);
     }
 }
