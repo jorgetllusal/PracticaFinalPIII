@@ -25,6 +25,7 @@ public class Model {
         validarDatosCultivo(especie, familia, bancalN, fechaSiembra, diasHastaCosecha, riegoCadaDias);
         
         Cultivo nuevo = new Cultivo(especie.trim(), familia, bancalN, fechaSiembra, diasHastaCosecha, riegoCadaDias);
+        generarTareas(nuevo);
         return repositorio.agregarCultivo(nuevo);
     }
 
@@ -90,6 +91,7 @@ public class Model {
         }
         for(Cultivo c : repositorio.getTodosLosCultivos()){
             if(cultivoId.equals(c.getId())){
+                ordenarTareas(c.getTareas());
                 return c;
             }
         }
@@ -114,5 +116,37 @@ public class Model {
         c.setRiegoCadaDias(riegoCadaDias);
 
         repositorio.modificarCultivo(c);
+    }
+
+    public LocalDate hoy(){
+        return LocalDate.now();
+    }
+
+    public void generarTareas(Cultivo cultivo){
+        LocalDate siembra = cultivo.getFechaSiembra();
+        int diasCosecha = cultivo.getDiasHastaCosecha();
+        int cadaDias = cultivo.getRiegoCadaDias();
+        String especie = cultivo.getEspecie();
+
+        List<Tarea> tareas = cultivo.getTareas();
+        tareas.add(new Tarea(TipoTarea.SIEMBRA, siembra, "Siembra de " + especie, true));
+        
+        for(int dia = cadaDias; dia < diasCosecha; dia += cadaDias){
+            tareas.add(new Tarea(TipoTarea.RIEGO, siembra.plusDays(dia), "Riego de " + especie, true));
+        }
+
+        tareas.add(new Tarea(TipoTarea.ABONADO, siembra.plusDays(diasCosecha/2), "Abonado de " + especie, true));
+        tareas.add(new Tarea(TipoTarea.COSECHA, cultivo.getFechaCosecha(), "Cosecha de " + especie, true));
+
+        ordenarTareas(tareas);
+    }
+
+    private void ordenarTareas(List<Tarea> tareas){
+        Collections.sort(tareas, new Comparator<Tarea>(){
+            @Override
+            public int compare(Tarea t1, Tarea t2){
+                return t1.getFecha().compareTo(t2.getFecha());
+            }
+        });
     }
 }

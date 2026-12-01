@@ -10,8 +10,9 @@ import model.Familia;
 import model.HuertoException;
 import model.RepositoryException;
 import java.util.UUID;
+import model.Tarea;
 
-import javax.swing.JSpinner.NumberEditor;
+//import javax.swing.JSpinner.NumberEditor;
 
 public class InteractiveView extends BaseView{
     private Scanner sc;
@@ -217,6 +218,27 @@ public class InteractiveView extends BaseView{
                 System.out.println("Fecha cosecha: "+c.getFechaCosecha().format(formatoFecha));
                 System.out.println("Riego cada:        "+c.getRiegoCadaDias() + " dias");
                 System.out.println("Estado:        "+(c.isCosechado() ? "COSECHADO" : "EN CULTIVO"));
+
+                LocalDate hoy = controlador.hoy();
+                List<Tarea> tareas = c.getTareas();
+                System.out.println("\nTareas (" + tareas.size() + "):");
+                if (tareas.isEmpty()){
+                    System.out.println(" No hay tareas");
+                } else{
+                    for (int i=0; i< tareas.size(); i++){
+                        Tarea t = tareas.get(i);
+                        String estadoTarea;
+                        if (t.isCompletada()){
+                            estadoTarea = "COMPLETADA";
+                        } else if (t.isAtrasada(hoy)){
+                            estadoTarea = "ATRASADA";
+                        } else{
+                            estadoTarea = "PENDIENTE";
+                        }
+                        String origen = t.isGenerada() ? "" : " (Manual)";
+                        System.out.println(" "+ (i+1) + ". [" + estadoTarea + "] "+ t.getFecha().format(formatoFecha) + " | "+ t.getTipo() + " | " + t.getDescripcion() + origen);
+                    }
+                }
 
                 System.out.println("\n1. Modificar cultivo");
                 System.out.println("2. Eliminar cultivo");

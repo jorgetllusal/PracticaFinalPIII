@@ -53,4 +53,8 @@ public class Controller {
     public void modificarCultivo(UUID cultivoId, String especie, Familia familia, String bancal, LocalDate fechaSiembra, int diasHastaCosecha, int riegoCadaDias) throws HuertoException, RepositoryException{
         modelo.modificarCultivo(cultivoId, especie, familia, bancal, fechaSiembra, diasHastaCosecha, riegoCadaDias);
     }
+
+    public LocalDate hoy(){
+        return modelo.hoy();
+    }
 }
