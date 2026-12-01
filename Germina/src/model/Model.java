@@ -149,4 +149,70 @@ public class Model {
             }
         });
     }
+
+    public Tarea agregarTareaManual(UUID cultivoId, TipoTarea tipo, LocalDate fecha, String descripcion)
+            throws HuertoException, RepositoryException {
+        Cultivo c = getCultivoPorId(cultivoId);
+        validarDatosTarea(tipo, fecha, descripcion);
+
+        Tarea nueva = new Tarea(tipo, fecha, descripcion.trim(), false);
+        c.getTareas().add(nueva);
+        ordenarTareas(c.getTareas());
+        repositorio.modificarCultivo(c);
+        return nueva;
+    }
+
+    public void cambiarEstadoTarea(UUID cultivoId, UUID tareaId, boolean completada)
+            throws HuertoException, RepositoryException {
+        Cultivo c = getCultivoPorId(cultivoId);
+        Tarea t = buscarTareaEnCultivo(c, tareaId);
+
+        t.setCompletada(completada);
+        sincronizarEstadoCosecha(c);
+        repositorio.modificarCultivo(c);
+    }
+
+    private void validarDatosTarea(TipoTarea tipo, LocalDate fecha, String descripcion)
+            throws HuertoException {
+        if (tipo == null) {
+            throw new HuertoException("Debe haber tipo de tarea");
+        }
+        if (fecha == null) {
+            throw new HuertoException("Debe haber fecha");
+        }
+        if (descripcion == null || descripcion.trim().isEmpty()) {
+            throw new HuertoException("Debe haber descipcion");
+        }
+    }
+
+    private Tarea buscarTareaEnCultivo(Cultivo c, UUID tareaId) throws HuertoException {
+        if (tareaId == null) {
+            throw new HuertoException("Id incorrecto");
+        }
+        for (Tarea t : c.getTareas()) {
+            if (tareaId.equals(t.getId())) {
+                return t;
+            }
+        }
+        throw new HuertoException("La tarea no es del cultivo");
+    }
+
+    private void sincronizarEstadoCosecha(Cultivo c) {
+        boolean cosechado = false;
+        for (Tarea t : c.getTareas()) {
+            if (t.getTipo() == TipoTarea.COSECHA && t.isCompletada()) {
+                cosechado = true;
+                break;
+            }
+        }
+        c.setCosechado(cosechado);
+    }
+
+    public void modificarTarea(UUID cultivoId, UUID tareaId, TipoTarea tipo, LocalDate fecha, String descripcion) throws HuertoException, RepositoryException{
+        //
+    }
+
+    public void eliminarTarea(UUID cultivoId, UUID tareaId) throws HuertoException, RepositoryException{
+        //
+    }
 }

@@ -7,6 +7,11 @@ import model.Cultivo;
 import model.Familia;
 import model.HuertoException;
 import model.RepositoryException;
+import model.Tarea;
+import model.TipoTarea;
+import model.Tarea;
+import model.TipoTarea;
+
 import java.util.UUID;
 
 public class Controller {
@@ -56,5 +61,26 @@ public class Controller {
 
     public LocalDate hoy(){
         return modelo.hoy();
+    }
+
+    public Tarea agregarTareaManual(UUID cultivoId, TipoTarea tipo, LocalDate fecha, String descripcion)
+            throws HuertoException, RepositoryException {
+        return modelo.agregarTareaManual(cultivoId, tipo, fecha, descripcion);
+    }
+
+    public void cambiarEstadoTarea(UUID cultivoId, UUID tareaId, boolean completada)
+            throws HuertoException, RepositoryException {
+        modelo.cambiarEstadoTarea(cultivoId, tareaId, completada);
+    }
+
+    public void modificarTarea(UUID cultivoId, UUID tareaId, TipoTarea tipo,
+                               LocalDate fecha, String descripcion)
+            throws HuertoException, RepositoryException {
+        modelo.modificarTarea(cultivoId, tareaId, tipo, fecha, descripcion);
+    }
+
+    public void eliminarTarea(UUID cultivoId, UUID tareaId)
+            throws HuertoException, RepositoryException {
+        modelo.eliminarTarea(cultivoId, tareaId);
     }
 }

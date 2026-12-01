@@ -11,6 +11,7 @@ import model.HuertoException;
 import model.RepositoryException;
 import java.util.UUID;
 import model.Tarea;
+import model.TipoTarea;
 
 //import javax.swing.JSpinner.NumberEditor;
 
@@ -241,16 +242,24 @@ public class InteractiveView extends BaseView{
                 }
 
                 System.out.println("\n1. Modificar cultivo");
-                System.out.println("2. Eliminar cultivo");
+                System.out.println("2. Añadir tarea manual");
+                System.out.println("3. Gestionar una tarea");
+                System.out.println("4. Eliminar cultivo");
                 System.out.println("0. Volver");
 
-                int op = leerEnteroEnRango("Opcion: ", 0, 2);
+                int op = leerEnteroEnRango("Opcion: ", 0, 4);
 
                 switch (op){
                     case 1:
                         modificarCultivo(c);
                         break;
                     case 2:
+                        agregarTareaManual(cultivoId);
+                        break;
+                    case 3:
+                        gestionarTarea(cultivoId, tareas);
+                        break;
+                    case 4:
                         if(eliminarCultivo(c)) {
                             salir = true;
                         }
@@ -376,5 +385,41 @@ public class InteractiveView extends BaseView{
                 System.out.println("Debe ser dd/mm/yyyy");
             }
         }
+    }
+
+    private void agregarTareaManual(UUID cultivoId) {
+        System.out.println("\n=== NUEVA TAREA===");
+        TipoTarea tipo = pedirTipoTarea();
+        LocalDate fecha = leerFecha("Fecha: ");
+        String descripcion = leerTextoNoVacio("Descripción: ");
+
+        try {
+            controlador.agregarTareaManual(cultivoId, tipo, fecha, descripcion);
+            mostrarMensaje("Tarea añadida.");
+        } catch (HuertoException e) {
+            mostrarError(e.getMessage());
+        } catch (RepositoryException e) {
+            mostrarError(e.getMessage());
+        }
+    }
+
+    private void gestionarTarea(UUID cultivoId, List<Tarea> tareas) {
+        //
+    }
+
+    private TipoTarea pedirTipoTarea() {
+        TipoTarea[] tipos = TipoTarea.values();
+        System.out.println("Tipos:");
+        for (int i = 0; i < tipos.length; i++) {
+            System.out.println((i + 1) + ". " + tipos[i]);
+        }
+        int sel = leerEnteroEnRango("Elige tipo (1-" + tipos.length + "): ", 1, tipos.length);
+        return tipos[sel - 1];
+    }
+
+    private TipoTarea pedTipoTareaOpcional(TipoTarea actual){
+        TipoTarea[] tipos = TipoTarea.values();
+        //
+        return actual;
     }
 }
