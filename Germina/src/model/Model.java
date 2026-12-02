@@ -9,10 +9,12 @@ import java.util.UUID;
 public class Model {
     private IRepository repositorio;
     private boolean guardarOperacion;
+    private IBackupIO exportador;
 
-    public Model(IRepository repositorio, boolean guardarOperacion) {
+    public Model(IRepository repositorio, boolean guardarOperacion, IBackupIO exportador) {
         this.repositorio = repositorio;
         this.guardarOperacion = guardarOperacion;
+        this.exportador = exportador;
     }
 
     public static String normalizarBancal(String bancal){
@@ -324,5 +326,49 @@ public class Model {
         if(guardarOperacion){
             repositorio.guardar();
         }
+    }
+
+    public String getDescripcionExportador(){
+        return exportador.getDescripcion();
+    }
+
+    public void exportarCultivos(String fichero) throws BackupIOException, RepositoryException{
+        List<Cultivo> todos = repositorio.getTodosLosCultivos();
+        exportador.exportarCultivos(todos, fichero);
+    }
+
+    public int importarCultivos(String fichero) throws BackupIOException, RepositoryException, HuertoException{
+        List<Cultivo> leidos = exportador.importarCultivos(fichero);
+        ArrayList<UUID> idsE = new ArrayList<>();
+        for (Cultivo actual : repositorio.getTodosLosCultivos()) {
+            idsE.add(actual.getId());
+        }
+
+        int importados = 0;
+        for (Cultivo c : leidos) {
+            if (c == null || c.getId() == null) {
+                continue;
+            }
+            if (idsE.contains(c.getId())) {
+                continue;
+            }
+
+            String bancalN = normalizarBancal(c.getBancal());
+            validarDatosCultivo(c.getEspecie(), c.getFamilia(), bancalN,
+                    c.getFechaSiembra(), c.getDiasHastaCosecha(), c.getRiegoCadaDias());
+            c.setEspecie(c.getEspecie().trim());
+            c.setBancal(bancalN);
+            ordenarTareas(c.getTareas());
+            sincronizarEstadoCosecha(c);
+
+            repositorio.agregarCultivo(c);
+            idsE.add(c.getId());
+            importados++;
+        }
+
+        if (importados > 0) {
+            guardarSiToca();
+        }
+        return importados;
     }
 }

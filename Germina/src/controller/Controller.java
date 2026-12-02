@@ -3,6 +3,8 @@ import model.Model;
 import view.BaseView;
 import java.time.LocalDate;
 import java.util.List;
+
+import model.BackupIOException;
 import model.Cultivo;
 import model.Familia;
 import model.HuertoException;
@@ -13,6 +15,7 @@ import model.Tarea;
 import model.TipoTarea;
 
 import java.util.UUID;
+import java.util.prefs.BackingStoreException;
 
 public class Controller {
     private Model modelo;
@@ -98,5 +101,17 @@ public class Controller {
     public void eliminarTarea(UUID cultivoId, UUID tareaId)
             throws HuertoException, RepositoryException {
         modelo.eliminarTarea(cultivoId, tareaId);
+    }
+
+    public String getDescripcionExportador(){
+        return modelo.getDescripcionExportador();
+    }
+
+    public void exportarCultivos(String fichero) throws BackupIOException, RepositoryException{
+        modelo.exportarCultivos(fichero);
+    }
+
+    public int importarCultivos(String fichero) throws BackupIOException, RepositoryException, HuertoException{
+        return modelo.importarCultivos(fichero);
     }
 }
