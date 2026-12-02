@@ -20,9 +20,9 @@ public class App {
                 String valor = args[i + 1];
                 i++;
                 if ("each".equalsIgnoreCase(valor)) {
-                    guardarCadaOperacion = true;
+                    guardarOperacion = true;
                 } else if ("exit".equalsIgnoreCase(valor)) {
-                    guardarCadaOperacion = false;
+                    guardarOperacion = false;
                 } else {
                     mostrarUso("Valor incorrecto");
                     return;
@@ -34,7 +34,7 @@ public class App {
         }
 
         IRepository repositorio = new BinaryRepository();
-        Model modelo = new Model(repositorio, guardarCadaOperacion);
+        Model modelo = new Model(repositorio, guardarOperacion);
         BaseView vista = new InteractiveView();
         Controller controlador = new Controller(modelo, vista);
         vista.setControlador(controlador);
