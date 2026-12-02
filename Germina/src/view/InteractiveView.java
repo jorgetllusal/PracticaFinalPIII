@@ -91,6 +91,11 @@ public class InteractiveView extends BaseView{
             int diasHastaCosecha = leerEnteroEnRango("Dias hasta cosecha: ", 1, 730);
             int riegoCadaDias = leerEnteroEnRango("Regar cada cuantos días: ", 1, diasHastaCosecha);
 
+            if (!confirmarRotacion(bancal, familia, fechaSiembra, null)) {
+                mostrarMensaje("Alta de cultivo cancelada.");
+                return;
+            }
+
             controlador.agregarCultivo(especie, familia, bancal, fechaSiembra, diasHastaCosecha, riegoCadaDias);
             mostrarMensaje("Cultivo creado");
         } catch (HuertoException e){
@@ -343,6 +348,12 @@ public class InteractiveView extends BaseView{
             int riegoD = actual.getRiegoCadaDias() > diasCosecha ? diasCosecha : actual.getRiegoCadaDias();
             int riegoCada = leerEnteroOpcionalEnRango("Regar cada días ["+ riegoD+"]: ", 1, diasCosecha, riegoD);
         
+
+            if (!confirmarRotacion(bancal, familia, fechaSiembra, actual.getId())) {
+                mostrarMensaje("Modificación cancelada.");
+                return;
+            }
+
             controlador.modificarCultivo(actual.getId(), especie, familia, bancal, fechaSiembra, diasCosecha, riegoCada);
             mostrarMensaje("Cultivo modificado");
         } catch (HuertoException e){
@@ -517,5 +528,20 @@ public class InteractiveView extends BaseView{
         } catch (HuertoException e) {
             mostrarError(e.getMessage());
         }
+    }
+
+    private boolean confirmarRotacion(String bancal, Familia familia, LocalDate fechaSiembra, UUID idExcluir) throws RepositoryException {
+        List<Cultivo> conflictos = controlador.getConflictosRotacion(bancal, familia, fechaSiembra, idExcluir);
+        if (conflictos.isEmpty()) {
+            return true;
+        }
+
+        System.out.println("\nConflicto de rotación en el bancal con la familia " + familia + ":");
+        for (Cultivo c : conflictos) {
+            System.out.println("  - " + c.getEspecie()
+                    + " (Bancal " + c.getBancal()
+                    + ", sembrado el " + c.getFechaSiembra().format(formatoFecha) + ")");
+        }
+        return leerConfirmacion("¿Continuar? (s/n): ");
     }
 }

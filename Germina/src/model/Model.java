@@ -371,4 +371,32 @@ public class Model {
         }
         return importados;
     }
+
+    public List<Cultivo> getConflictosRotacion(String bancal, Familia familia, LocalDate fechaSiembra, UUID idExcluir) throws RepositoryException {
+        ArrayList<Cultivo> conflictos = new ArrayList<>();
+        if (familia == null || familia == Familia.OTRAS || fechaSiembra == null) {
+            return conflictos;
+        }
+
+        String bancalNorm = normalizarBancal(bancal);
+        if (bancalNorm.isEmpty()) {
+            return conflictos;
+        }
+
+        LocalDate limiteInferior = fechaSiembra.minusYears(3);
+        LocalDate limiteSuperior = fechaSiembra.plusYears(3);
+
+        for (Cultivo existente : repositorio.getTodosLosCultivos()) {
+            if (idExcluir != null && idExcluir.equals(existente.getId())) {
+                continue;
+            }
+            if (existente.getFamilia() == familia
+                    && bancalNorm.equals(existente.getBancal())
+                    && existente.getFechaSiembra().isAfter(limiteInferior)
+                    && existente.getFechaSiembra().isBefore(limiteSuperior)) {
+                conflictos.add(existente);
+            }
+        }
+        return conflictos;
+    }
 }

@@ -114,4 +114,8 @@ public class Controller {
     public int importarCultivos(String fichero) throws BackupIOException, RepositoryException, HuertoException{
         return modelo.importarCultivos(fichero);
     }
+
+    public List<Cultivo> getConflictosRotacion(String bancal, Familia familia, LocalDate fechaSiembra, UUID idExcluir) throws RepositoryException {
+        return modelo.getConflictosRotacion(bancal, familia, fechaSiembra, idExcluir);
+    }
 }
