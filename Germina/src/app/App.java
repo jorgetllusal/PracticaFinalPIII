@@ -3,14 +3,47 @@ import controller.Controller;
 import model.Model;
 import view.BaseView;
 import view.InteractiveView;
+import model.BinaryRepository;
+import model.IRepository;
 
 public class App {
     public static void main(String[] args) throws Exception {
-        Model modelo = new Model();
+        boolean guardarOperacion = false;
+
+        for (int i = 0; i < args.length; i++) {
+            String arg = args[i];
+            if ("--save".equals(arg)) {
+                if (i + 1 >= args.length) {
+                    mostrarUso("each o exit");
+                    return;
+                }
+                String valor = args[i + 1];
+                i++;
+                if ("each".equalsIgnoreCase(valor)) {
+                    guardarCadaOperacion = true;
+                } else if ("exit".equalsIgnoreCase(valor)) {
+                    guardarCadaOperacion = false;
+                } else {
+                    mostrarUso("Valor incorrecto");
+                    return;
+                }
+            } else {
+                mostrarUso("Parámetro desconocido: ");
+                return;
+            }
+        }
+
+        IRepository repositorio = new BinaryRepository();
+        Model modelo = new Model(repositorio, guardarCadaOperacion);
         BaseView vista = new InteractiveView();
         Controller controlador = new Controller(modelo, vista);
         vista.setControlador(controlador);
 
         controlador.iniciar();
+    }
+
+    private static void mostrarUso(String motivo) {
+        System.err.println("Error: " + motivo);
+        System.err.println("Uso: java -jar germina.jar [--save each|exit]");
     }
 }

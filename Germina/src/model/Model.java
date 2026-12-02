@@ -8,9 +8,11 @@ import java.util.UUID;
 
 public class Model {
     private IRepository repositorio;
+    private boolean guardarOperacion;
 
-    public Model(IRepository repositorio) {
+    public Model(IRepository repositorio, boolean guardarOperacion) {
         this.repositorio = repositorio;
+        this.guardarOperacion = guardarOperacion;
     }
 
     public static String normalizarBancal(String bancal){
@@ -26,7 +28,9 @@ public class Model {
         
         Cultivo nuevo = new Cultivo(especie.trim(), familia, bancalN, fechaSiembra, diasHastaCosecha, riegoCadaDias);
         generarTareas(nuevo);
-        return repositorio.agregarCultivo(nuevo);
+        Cultivo guardado = repositorio.agregarCultivo(nuevo);
+        guardarSiToca();
+        return guardado;
     }
 
     public List<Cultivo> getCultivosOrdenadorPorFecha() throws RepositoryException {
@@ -101,6 +105,7 @@ public class Model {
     public void eliminarCultivo(UUID cultivoId) throws HuertoException, RepositoryException{
         Cultivo c = getCultivoPorId(cultivoId);
         repositorio.eliminarCultivo(c);
+        guardarSiToca();
     }
 
     public void modificarCultivo(UUID cultivoId, String especie, Familia familia, String bancal, LocalDate fechaSiembra, int diasHastaCosecha, int riegoCadaDias) throws HuertoException, RepositoryException{
@@ -124,6 +129,7 @@ public class Model {
         sincronizarEstadoCosecha(c);
         ordenarTareas(c.getTareas());
         repositorio.modificarCultivo(c);
+        guardarSiToca();
     }
 
     public LocalDate hoy(){
@@ -167,6 +173,7 @@ public class Model {
         c.getTareas().add(nueva);
         ordenarTareas(c.getTareas());
         repositorio.modificarCultivo(c);
+        guardarSiToca();
         return nueva;
     }
 
@@ -178,6 +185,7 @@ public class Model {
         t.setCompletada(completada);
         sincronizarEstadoCosecha(c);
         repositorio.modificarCultivo(c);
+        guardarSiToca();
     }
 
     private void validarDatosTarea(TipoTarea tipo, LocalDate fecha, String descripcion)
@@ -228,6 +236,7 @@ public class Model {
         sincronizarEstadoCosecha(c);
         ordenarTareas(c.getTareas());
         repositorio.modificarCultivo(c);
+        guardarSiToca();
     }
 
     public void eliminarTarea(UUID cultivoId, UUID tareaId) throws HuertoException, RepositoryException{
@@ -237,6 +246,7 @@ public class Model {
         c.getTareas().remove(t);
         sincronizarEstadoCosecha(c);
         repositorio.modificarCultivo(c);
+        guardarSiToca();
     }
 
     private void regenerarTareas(Cultivo cultivo){
@@ -308,5 +318,11 @@ public class Model {
 
     public void guardarDatos() throws RepositoryException {
         repositorio.guardar();
+    }
+
+    private void guardarSiToca() throws RepositoryException{
+        if(guardarOperacion){
+            repositorio.guardar();
+        }
     }
 }
