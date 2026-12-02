@@ -217,14 +217,84 @@ public class Model {
     }
 
     public void modificarTarea(UUID cultivoId, UUID tareaId, TipoTarea tipo, LocalDate fecha, String descripcion) throws HuertoException, RepositoryException{
-        //
+        Cultivo c = getCultivoPorId(cultivoId);
+        Tarea t = buscarTareaEnCultivo(c, tareaId);
+        validarDatosTarea(tipo, fecha, descripcion);
+
+        t.setTipo(tipo);
+        t.setFecha(fecha);
+        t.setDescripcion(descripcion.trim());
+
+        sincronizarEstadoCosecha(c);
+        ordenarTareas(c.getTareas());
+        repositorio.modificarCultivo(c);
     }
 
     public void eliminarTarea(UUID cultivoId, UUID tareaId) throws HuertoException, RepositoryException{
-        //
+        Cultivo c = getCultivoPorId(cultivoId);
+        Tarea t = buscarTareaEnCultivo(c, tareaId);
+
+        c.getTareas().remove(t);
+        sincronizarEstadoCosecha(c);
+        repositorio.modificarCultivo(c);
     }
 
     private void regenerarTareas(Cultivo cultivo){
-        //
+        List<Tarea> tareas = cultivo.getTareas();
+
+        for (int i = tareas.size() - 1; i >= 0; i--) {
+            Tarea t = tareas.get(i);
+            if (t.isGenerada() && !t.isCompletada()) {
+                tareas.remove(i);
+            }
+        }
+
+        boolean siembraCompletada = false;
+        boolean abonadoCompletado = false;
+        boolean cosechaCompletada = false;
+        ArrayList<LocalDate> riegosCompletados = new ArrayList<>();
+
+        for (Tarea t : tareas) {
+            if (!t.isCompletada()) {
+                continue;
+            }
+            if (t.getTipo() == TipoTarea.SIEMBRA) {
+                siembraCompletada = true;
+            } else if (t.getTipo() == TipoTarea.ABONADO) {
+                abonadoCompletado = true;
+            } else if (t.getTipo() == TipoTarea.COSECHA) {
+                cosechaCompletada = true;
+            } else if (t.getTipo() == TipoTarea.RIEGO) {
+                riegosCompletados.add(t.getFecha());
+            }
+        }
+
+        LocalDate siembra = cultivo.getFechaSiembra();
+        int diasCosecha = cultivo.getDiasHastaCosecha();
+        int cadaDias = cultivo.getRiegoCadaDias();
+        String especie = cultivo.getEspecie();
+
+        if (!siembraCompletada) {
+            tareas.add(new Tarea(TipoTarea.SIEMBRA, siembra, "Siembra de " + especie, true));
+        }
+
+        for (int dia = cadaDias; dia < diasCosecha; dia += cadaDias) {
+            LocalDate fechaRiego = siembra.plusDays(dia);
+            if (!riegosCompletados.contains(fechaRiego)) {
+                tareas.add(new Tarea(TipoTarea.RIEGO, fechaRiego, "Riego de " + especie, true));
+            }
+        }
+
+        if (!abonadoCompletado) {
+            tareas.add(new Tarea(TipoTarea.ABONADO, siembra.plusDays(diasCosecha / 2),
+                    "Abonado de " + especie, true));
+        }
+
+        if (!cosechaCompletada) {
+            tareas.add(new Tarea(TipoTarea.COSECHA, cultivo.getFechaCosecha(),
+                    "Cosecha de " + especie, true));
+        }
+
+        ordenarTareas(tareas);
     }
 }
