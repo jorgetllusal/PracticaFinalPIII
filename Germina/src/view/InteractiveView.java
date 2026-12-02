@@ -404,7 +404,58 @@ public class InteractiveView extends BaseView{
     }
 
     private void gestionarTarea(UUID cultivoId, List<Tarea> tareas) {
-        //
+        if (tareas.isEmpty()) {
+            mostrarMensaje("No hay tareas");
+            return;
+        }
+        int sel = leerEnteroEnRango("Número de tarea (0-salir): ", 0, tareas.size());
+        if (sel == 0) {
+            return;
+        }
+
+        Tarea t = tareas.get(sel - 1);
+        System.out.println("\nTarea: " + t.getTipo() + " | " + t.getDescripcion()
+                + " (" + t.getFecha().format(formatoFecha) + ")");
+        System.out.println("1. Marcar como " + (t.isCompletada() ? "pendiente" : "completada"));
+        System.out.println("2. Modificar tarea");
+        System.out.println("3. Eliminar tarea");
+        System.out.println("0. Cancelar");
+
+        int op = leerEnteroEnRango("Acción: ", 0, 3);
+        try {
+            switch (op) {
+                case 1:
+                    boolean nuevoEstado = !t.isCompletada();
+                    controlador.cambiarEstadoTarea(cultivoId, t.getId(), nuevoEstado);
+                    mostrarMensaje("Tarea marcada como " + (nuevoEstado ? "completada." : "pendiente."));
+                    break;
+                case 2:
+                    TipoTarea tipo = pedirTipoTareaOpcional(t.getTipo());
+                    LocalDate fecha = leerFechaOpcional(
+                            "Fecha [" + t.getFecha().format(formatoFecha) + "]: ", t.getFecha());
+                    System.out.print("Descripción [" + t.getDescripcion() + "]: ");
+                    String descTexto = sc.nextLine().trim();
+                    String descripcion = descTexto.isEmpty() ? t.getDescripcion() : descTexto;
+                    controlador.modificarTarea(cultivoId, t.getId(), tipo, fecha, descripcion);
+                    mostrarMensaje("Tarea modificada correctamente.");
+                    break;
+                case 3:
+                    if (leerConfirmacion("¿Eliminar? (s/n): ")) {
+                        controlador.eliminarTarea(cultivoId, t.getId());
+                        mostrarMensaje("Eliminada");
+                    }
+                    break;
+                case 0:
+                    break;
+                default:
+                    mostrarError("Opción no válida.");
+                    break;
+            }
+        } catch (HuertoException e) {
+            mostrarError(e.getMessage());
+        } catch (RepositoryException e) {
+            mostrarError(e.getMessage());
+        }
     }
 
     private TipoTarea pedirTipoTarea() {
@@ -417,9 +468,16 @@ public class InteractiveView extends BaseView{
         return tipos[sel - 1];
     }
 
-    private TipoTarea pedTipoTareaOpcional(TipoTarea actual){
+    private TipoTarea pedirTipoTareaOpcional(TipoTarea actual){
         TipoTarea[] tipos = TipoTarea.values();
-        //
-        return actual;
+        System.out.println("Tipos de tarea:");
+        for (int i = 0; i < tipos.length; i++) {
+            System.out.println((i + 1) + ". " + tipos[i]);
+        }
+        int numActual = actual.ordinal() + 1;
+        int sel = leerEnteroOpcionalEnRango(
+                "Elige tipo [" + numActual + " - " + actual + "]: ",
+                numActual, 1, tipos.length);
+        return tipos[sel - 1];
     }
 }

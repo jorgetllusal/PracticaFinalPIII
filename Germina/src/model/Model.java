@@ -108,13 +108,21 @@ public class Model {
         String bancalN = normalizarBancal(bancal);
         validarDatosCultivo(especie, familia, bancalN, fechaSiembra, diasHastaCosecha, riegoCadaDias);
         
-        c.setEspecie(especie.trim());
+
+        String especieL = especie.trim();
+        boolean debeRegenerar = !c.getEspecie().equals(especieL) || !c.getFechaSiembra().equals(fechaSiembra) || c.getDiasHastaCosecha() != diasHastaCosecha || c.getRiegoCadaDias() != riegoCadaDias;
+        
+        c.setEspecie(especieL);
         c.setFamilia(familia);
         c.setBancal(bancalN);
         c.setFechaSiembra(fechaSiembra);
         c.setDiasHastaCosecha(diasHastaCosecha);
         c.setRiegoCadaDias(riegoCadaDias);
 
+        if (debeRegenerar) regenerarTareas(c);
+
+        sincronizarEstadoCosecha(c);
+        ordenarTareas(c.getTareas());
         repositorio.modificarCultivo(c);
     }
 
@@ -213,6 +221,10 @@ public class Model {
     }
 
     public void eliminarTarea(UUID cultivoId, UUID tareaId) throws HuertoException, RepositoryException{
+        //
+    }
+
+    private void regenerarTareas(Cultivo cultivo){
         //
     }
 }
