@@ -5,6 +5,8 @@ import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
 import java.util.List;
 import java.util.Scanner;
+
+import model.BackupIOException;
 import model.Cultivo;
 import model.Familia;
 import model.HuertoException;
@@ -32,6 +34,8 @@ public class InteractiveView extends BaseView{
             System.out.println("1. Nuevo cultivo");
             System.out.println("2. Listar todos los cultivos");
             System.out.println("3. Listar cultivos por bancal");
+            System.out.println("4. Exportar cultivos");
+            System.out.println("5. Importar cultivos");
             System.out.println("0. Salir");
 
             int op = leerEnteroEnRango("Elige una opcion: ", 0, 3);
@@ -44,6 +48,12 @@ public class InteractiveView extends BaseView{
                     break;
                 case 3:
                     listarPorBancal();
+                    break;
+                case 4:
+                    exportarCultivos();
+                    break;
+                case 5:
+                    importarCultivos();
                     break;
                 case 0:
                     controlador.finalizar();
@@ -479,5 +489,33 @@ public class InteractiveView extends BaseView{
                 "Elige tipo [" + numActual + " - " + actual + "]: ",
                 numActual, 1, tipos.length);
         return tipos[sel - 1];
+    }
+
+    private void exportarCultivos() {
+        System.out.println("\n=== EXPORTAR CULTIVOS===");
+        String nombreFichero = leerTextoNoVacio("Nombre del fichero: ");
+        try {
+            controlador.exportarCultivos(nombreFichero);
+            mostrarMensaje("Cultivos exportados");
+        } catch (BackupIOException e) {
+            mostrarError(e.getMessage());
+        } catch (RepositoryException e) {
+            mostrarError(e.getMessage());
+        }
+    }
+
+    private void importarCultivos() {
+        System.out.println("\n=== IMPORTAR CULTIVOS===");
+        String nombreFichero = leerTextoNoVacio("Nombre del fichero: ");
+        try {
+            int importados = controlador.importarCultivos(nombreFichero);
+            mostrarMensaje(importados + " cultivos importados");
+        } catch (BackupIOException e) {
+            mostrarError(e.getMessage());
+        } catch (RepositoryException e) {
+            mostrarError(e.getMessage());
+        } catch (HuertoException e) {
+            mostrarError(e.getMessage());
+        }
     }
 }

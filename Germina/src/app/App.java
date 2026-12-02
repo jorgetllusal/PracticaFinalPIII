@@ -5,6 +5,8 @@ import view.BaseView;
 import view.InteractiveView;
 import model.BinaryRepository;
 import model.IRepository;
+import model.IBackupIO;
+import model.JSONBackupIO;
 
 public class App {
     public static void main(String[] args) throws Exception {
@@ -34,7 +36,8 @@ public class App {
         }
 
         IRepository repositorio = new BinaryRepository();
-        Model modelo = new Model(repositorio, guardarOperacion);
+        IBackupIO exportador = new JSONBackupIO();
+        Model modelo = new Model(repositorio, exportador, guardarOperacion);
         BaseView vista = new InteractiveView();
         Controller controlador = new Controller(modelo, vista);
         vista.setControlador(controlador);
