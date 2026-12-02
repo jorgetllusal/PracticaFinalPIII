@@ -24,10 +24,26 @@ public class Controller {
     }
 
     public void iniciar(){
+        try {
+            int cargados = modelo.cargarDatos();
+            if (cargados < 0) {
+                vista.mostrarMensaje("No se han encontrado datos previos. Parece la primera ejecución.");
+            } else {
+                vista.mostrarMensaje("Se han cargado " + cargados + " cultivo(s).");
+            }
+        } catch (RepositoryException e) {
+            vista.mostrarError("No se pudieron cargar los datos previos: " + e.getMessage());
+        }
         vista.iniciar();
     }
 
     public void finalizar(){
+        try {
+            modelo.guardarDatos();
+            vista.mostrarMensaje("Datos guardados correctamente.");
+        } catch (RepositoryException e) {
+            vista.mostrarError("Error al guardar los datos: " + e.getMessage());
+        }
         vista.finalizar();
     }
 

@@ -8,4 +8,5 @@ public interface IRepository {
     void eliminarCultivo(Cultivo c) throws RepositoryException;
     void modificarCultivo(Cultivo c) throws RepositoryException;
     ArrayList<Cultivo> getTodosLosCultivos() throws RepositoryException;
+    boolean hayDatos();
 }

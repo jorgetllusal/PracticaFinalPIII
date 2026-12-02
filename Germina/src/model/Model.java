@@ -297,4 +297,16 @@ public class Model {
 
         ordenarTareas(tareas);
     }
+
+    public int cargarDatos() throws RepositoryException {
+        repositorio.cargar();
+        if (!repositorio.hayDatosPrevios()) {
+            return -1;
+        }
+        return repositorio.getTodosLosCultivos().size();
+    }
+
+    public void guardarDatos() throws RepositoryException {
+        repositorio.guardar();
+    }
 }
