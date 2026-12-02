@@ -13,6 +13,7 @@ import model.HuertoException;
 import model.RepositoryException;
 import java.util.UUID;
 import model.Tarea;
+import model.TareaCultivo;
 import model.TipoTarea;
 
 //import javax.swing.JSpinner.NumberEditor;
@@ -36,6 +37,7 @@ public class InteractiveView extends BaseView{
             System.out.println("3. Listar cultivos por bancal");
             System.out.println("4. Exportar cultivos");
             System.out.println("5. Importar cultivos");
+            System.out.println("6. Agenda");
             System.out.println("0. Salir");
 
             int op = leerEnteroEnRango("Elige una opcion: ", 0, 3);
@@ -54,6 +56,9 @@ public class InteractiveView extends BaseView{
                     break;
                 case 5:
                     importarCultivos();
+                    break;
+                case 6:
+                    verAgenda();
                     break;
                 case 0:
                     controlador.finalizar();
@@ -496,9 +501,7 @@ public class InteractiveView extends BaseView{
             System.out.println((i + 1) + ". " + tipos[i]);
         }
         int numActual = actual.ordinal() + 1;
-        int sel = leerEnteroOpcionalEnRango(
-                "Elige tipo [" + numActual + " - " + actual + "]: ",
-                numActual, 1, tipos.length);
+        int sel = leerEnteroOpcionalEnRango("Elige tipo [" + numActual + " - " + actual + "]: ", numActual, 1, tipos.length);
         return tipos[sel - 1];
     }
 
@@ -538,10 +541,48 @@ public class InteractiveView extends BaseView{
 
         System.out.println("\nConflicto de rotación en el bancal con la familia " + familia + ":");
         for (Cultivo c : conflictos) {
-            System.out.println("  - " + c.getEspecie()
-                    + " (Bancal " + c.getBancal()
-                    + ", sembrado el " + c.getFechaSiembra().format(formatoFecha) + ")");
+            System.out.println("  - " + c.getEspecie() + " (Bancal " + c.getBancal() + ", sembrado el " + c.getFechaSiembra().format(formatoFecha) + ")");
         }
         return leerConfirmacion("¿Continuar? (s/n): ");
+    }
+
+    private void verAgenda() {
+        boolean volver = false;
+        while (!volver) {
+            System.out.println("\n=== AGENDA===");
+            try {
+                List<TareaCultivo> agenda = controlador.getAgenda();
+                if (agenda.isEmpty()) {
+                    mostrarMensaje("No hay tareas");
+                    return;
+                }
+
+                LocalDate hoy = controlador.hoy();
+                for (int i = 0; i < agenda.size(); i++) {
+                    TareaCultivo tc = agenda.get(i);
+                    Tarea t = tc.getTarea();
+                    Cultivo c = tc.getCultivo();
+                    String estado = t.isAtrasada(hoy) ? "ATRASADA" : "PENDIENTE";
+
+                    System.out.println((i + 1) + ". [" + estado + "] " + t.getFecha().format(formatoFecha) + " | " + t.getTipo() + " | " + c.getEspecie() + " (" + c.getBancal() + ") - " + t.getDescripcion());
+                }
+                System.out.println("0. Volver");
+
+                int sel = leerEnteroEnRango("Selecciona una tarea para completarla: ", 0, agenda.size());
+                if (sel == 0) {
+                    volver = true;
+                } else {
+                    TareaCultivo elegida = agenda.get(sel - 1);
+                    controlador.cambiarEstadoTarea(elegida.getCultivo().getId(), elegida.getTarea().getId(), true);
+                    mostrarMensaje("Tarea completada");
+                }
+            } catch (HuertoException e) {
+                mostrarError(e.getMessage());
+                volver = true;
+            } catch (RepositoryException e) {
+                mostrarError(e.getMessage());
+                volver = true;
+            }
+        }
     }
 }

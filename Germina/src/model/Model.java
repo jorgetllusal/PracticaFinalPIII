@@ -354,8 +354,7 @@ public class Model {
             }
 
             String bancalN = normalizarBancal(c.getBancal());
-            validarDatosCultivo(c.getEspecie(), c.getFamilia(), bancalN,
-                    c.getFechaSiembra(), c.getDiasHastaCosecha(), c.getRiegoCadaDias());
+            validarDatosCultivo(c.getEspecie(), c.getFamilia(), bancalN, c.getFechaSiembra(), c.getDiasHastaCosecha(), c.getRiegoCadaDias());
             c.setEspecie(c.getEspecie().trim());
             c.setBancal(bancalN);
             ordenarTareas(c.getTareas());
@@ -390,13 +389,32 @@ public class Model {
             if (idExcluir != null && idExcluir.equals(existente.getId())) {
                 continue;
             }
-            if (existente.getFamilia() == familia
-                    && bancalNorm.equals(existente.getBancal())
-                    && existente.getFechaSiembra().isAfter(limiteInferior)
-                    && existente.getFechaSiembra().isBefore(limiteSuperior)) {
+            if (existente.getFamilia() == familia && bancalNorm.equals(existente.getBancal()) && existente.getFechaSiembra().isAfter(limiteInferior) && existente.getFechaSiembra().isBefore(limiteSuperior)) {
                 conflictos.add(existente);
             }
         }
         return conflictos;
+    }
+
+    public List<TareaCultivo> getAgenda() throws RepositoryException {
+        LocalDate limite = hoy().plusDays(7);
+        ArrayList<TareaCultivo> agenda = new ArrayList<>();
+
+        for (Cultivo c : repositorio.getTodosLosCultivos()) {
+            for (Tarea t : c.getTareas()) {
+                if (!t.isCompletada() && !t.getFecha().isAfter(limite)) {
+                    agenda.add(new TareaCultivo(c, t));
+                }
+            }
+        }
+
+        Collections.sort(agenda, new Comparator<TareaCultivo>() {
+            @Override
+            public int compare(TareaCultivo tc1, TareaCultivo tc2) {
+                return tc1.getTarea().getFecha().compareTo(tc2.getTarea().getFecha());
+            }
+        });
+
+        return agenda;
     }
 }

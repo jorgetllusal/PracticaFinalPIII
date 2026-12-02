@@ -10,6 +10,7 @@ import model.Familia;
 import model.HuertoException;
 import model.RepositoryException;
 import model.Tarea;
+import model.TareaCultivo;
 import model.TipoTarea;
 import model.Tarea;
 import model.TipoTarea;
@@ -117,5 +118,9 @@ public class Controller {
 
     public List<Cultivo> getConflictosRotacion(String bancal, Familia familia, LocalDate fechaSiembra, UUID idExcluir) throws RepositoryException {
         return modelo.getConflictosRotacion(bancal, familia, fechaSiembra, idExcluir);
+    }
+
+    public List<TareaCultivo> getAgenda() throws RepositoryException {
+        return modelo.getAgenda();
     }
 }
