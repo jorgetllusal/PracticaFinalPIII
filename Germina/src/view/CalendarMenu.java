@@ -51,6 +51,9 @@ public class CalendarMenu {
             System.out.println("4. Siguiente");
             System.out.println("5. Ir a una fecha");
             System.out.println("6. Volver a hoy");
+            System.out.println("7. Filtrar por bancal");
+            System.out.println("8. Filtrar por tipo de tarea");
+            System.out.println("9. Quitar filtros");
             System.out.println("0. Volver al menú");
 
             int opcion = leerEnteroEnRango("Opción: ", 0, 6);
@@ -73,8 +76,18 @@ public class CalendarMenu {
                 case 6:
                     referencia = controlador.hoy();
                     break;
+                case 7:
+                    seleccionarFiltroBanca();
+                    break;
+                case 8:
+                    seleccionarFiltroTipo();
+                    break;
+                case 9:
+                    filtroBancal = null;
+                    filtroTipo = null;
+                    break;
                 case 0:
-                    volver = true;
+                    salir = true;
                     break;
                 default:
                     System.out.println("Opcion incorrecta");
@@ -99,7 +112,7 @@ public class CalendarMenu {
 
         calendario.limpiarEventos();
         calendario.setHoy(hoy);
-        calendario.setSubtitulo("Bancal: todos | Tipo: todos");
+        calendario.setSubtitulo(construirSubtitulo());
 
         try {
             List<TareaCultivo> tareas = controlador.getTareas(desde, hasta, filtroBancal, filtroTipo);
@@ -156,6 +169,50 @@ public class CalendarMenu {
             } catch (DateTimeParseException e) {
                 System.out.println("Debe ser dd/mm/yyyy.");
             }
+        }
+    }
+
+    private String construirSubtitulo() {
+        String bancalTxt = (filtroBancal == null) ? "todos" : filtroBancal;
+        String tipoTxt = (filtroTipo == null) ? "todos" : filtroTipo.name();
+        return "Bancal: " + bancalTxt + " | Tipo: " + tipoTxt;
+    }
+
+    private void seleccionarFiltroBancal() {
+        try {
+            List<String> bancales = controlador.getBancales();
+            if (bancales.isEmpty()) {
+                System.out.println("No hay bancales");
+                return;
+            }
+            System.out.println("\nBancales:");
+            System.out.println("0. Todos");
+            for (int i = 0; i < bancales.size(); i++) {
+                System.out.println((i + 1) + ". " + bancales.get(i));
+            }
+            int sel = leerEnteroEnRango("Elige bancal: ", 0, bancales.size());
+            if (sel == 0) {
+                filtroBancal = null;
+            } else {
+                filtroBancal = bancales.get(sel - 1);
+            }
+        } catch (RepositoryException e) {
+            System.out.println("No hay bancales: " + e.getMessage());
+        }
+    }
+
+    private void seleccionarFiltroTipo() {
+        TipoTarea[] tipos = TipoTarea.values();
+        System.out.println("\nTipos de tarea:");
+        System.out.println("0. Todos");
+        for (int i = 0; i < tipos.length; i++) {
+            System.out.println((i + 1) + ". " + tipos[i]);
+        }
+        int sel = leerEnteroEnRango("Elige tipo: ", 0, tipos.length);
+        if (sel == 0) {
+            filtroTipo = null;
+        } else {
+            filtroTipo = tipos[sel - 1];
         }
     }
 }
