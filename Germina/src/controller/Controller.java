@@ -123,4 +123,8 @@ public class Controller {
     public List<TareaCultivo> getAgenda() throws RepositoryException {
         return modelo.getAgenda();
     }
+
+    public List<TareaCultivo> getTareas(LocalDate desde, LocalDate hasta, String bancal, TipoTarea tipo) throws RepositoryException{
+        return modelo.getTareas(desde, hasta, bancal, tipo);
+    }
 }

@@ -417,4 +417,38 @@ public class Model {
 
         return agenda;
     }
+
+    public List<TareaCultivo> getTareas(LocalDate desde, LocalDate hasta, String bancal, TipoTarea tipo) throws RepositoryException{
+        String bancalNorm = null;
+        if (bancal != null && !bancal.trim().isEmpty()) {
+            bancalNorm = normalizarBancal(bancal);
+        }
+
+        ArrayList<TareaCultivo> resultado = new ArrayList<>();
+        for (Cultivo c : repositorio.getTodosLosCultivos()) {
+            if (bancalNorm != null && !bancalNorm.equals(c.getBancal())) {
+                continue;
+            }
+            for (Tarea t : c.getTareas()) {
+                if (tipo != null && t.getTipo() != tipo) {
+                    continue;
+                }
+                if (desde != null && t.getFecha().isBefore(desde)) {
+                    continue;
+                }
+                if (hasta != null && t.getFecha().isAfter(hasta)) {
+                    continue;
+                }
+                resultado.add(new TareaCultivo(c, t));
+            }
+        }
+
+        Collections.sort(resultado, new Comparator<TareaCultivo>() {
+            @Override
+            public int compare(TareaCultivo tc1, TareaCultivo tc2) {
+                return tc1.getTarea().getFecha().compareTo(tc2.getTarea().getFecha());
+            }
+        });
+        return resultado;
+    }
 }
