@@ -11,7 +11,7 @@ public class Model {
     private boolean guardarOperacion;
     private IBackupIO exportador;
 
-    public Model(IRepository repositorio, boolean guardarOperacion, IBackupIO exportador) {
+    public Model(IRepository repositorio, IBackupIO exportador, boolean guardarOperacion) {
         this.repositorio = repositorio;
         this.guardarOperacion = guardarOperacion;
         this.exportador = exportador;
@@ -83,7 +83,7 @@ public class Model {
     public List<Cultivo> getCultivosPorBancal(String bancal) throws RepositoryException{
         String bancalN = normalizarBancal(bancal);
         ArrayList<Cultivo> resultado = new ArrayList<>();
-        for (Cultivo c : getCultivosOrdenadorPorFecha()){
+        for (Cultivo c : getCultivosOrdenadosPorFecha()){
             if (bancalN.equals(c.getBancal())){
                 resultado.add(c);
             }
@@ -312,7 +312,7 @@ public class Model {
 
     public int cargarDatos() throws RepositoryException {
         repositorio.cargar();
-        if (!repositorio.hayDatosPrevios()) {
+        if (!repositorio.hayDatos()) {
             return -1;
         }
         return repositorio.getTodosLosCultivos().size();

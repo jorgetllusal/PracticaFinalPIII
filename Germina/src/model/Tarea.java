@@ -14,7 +14,7 @@ public class Tarea implements Serializable {
     private boolean completada;
     private boolean generada;
 
-    public Tarea(TipoTarea tipo, LocalDate fecha, String descripcion, boolean completada, boolean generada){
+    public Tarea(TipoTarea tipo, LocalDate fecha, String descripcion, boolean generada){
         this.id = UUID.randomUUID();
         this.tipo = tipo;
         this.fecha = fecha;
@@ -63,7 +63,7 @@ public class Tarea implements Serializable {
         this.descripcion = descripcion;
     }
 
-    public void setCompleatada(boolean completada){
+    public void setCompletada(boolean completada){
         this.completada = completada;
     }
 
