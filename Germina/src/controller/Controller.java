@@ -27,12 +27,12 @@ public class Controller {
         try {
             int cargados = modelo.cargarDatos();
             if (cargados < 0) {
-                vista.mostrarMensaje("No se han encontrado datos previos. Parece la primera ejecución.");
+                vista.mostrarMensaje("No hay datos previos");
             } else {
                 vista.mostrarMensaje("Se han cargado " + cargados + " cultivo(s).");
             }
         } catch (RepositoryException e) {
-            vista.mostrarError("No se pudieron cargar los datos previos: " + e.getMessage());
+            vista.mostrarError("No se pudieron cargar los datos: " + e.getMessage());
         }
         vista.iniciar();
     }
