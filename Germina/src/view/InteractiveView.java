@@ -21,10 +21,16 @@ import model.TipoTarea;
 public class InteractiveView extends BaseView{
     private Scanner sc;
     private DateTimeFormatter formatoFecha;
+    private boolean modoAscii;
+
+    //public InteractiveView(){
+    //    this(false);
+    //}
 
     public InteractiveView() {
         this.sc = new Scanner(System.in);
         this.formatoFecha = DateTimeFormatter.ofPattern("dd/mm/yyyy");
+        this.modoAscii = modoAscii;
     }
 
     @Override
@@ -38,6 +44,7 @@ public class InteractiveView extends BaseView{
             System.out.println("4. Exportar cultivos");
             System.out.println("5. Importar cultivos");
             System.out.println("6. Agenda");
+            System.out.println("7. Calendario");
             System.out.println("0. Salir");
 
             int op = leerEnteroEnRango("Elige una opcion: ", 0, 3);
@@ -60,7 +67,10 @@ public class InteractiveView extends BaseView{
                 case 6:
                     verAgenda();
                     break;
-                case 0:
+                case 7:
+                    new CalendarMenu(controlador, sc, formatoFecha, modoAscii).ejecutar();
+                    break;
+                    case 0:
                     controlador.finalizar();
                     salir = true;
                     break;

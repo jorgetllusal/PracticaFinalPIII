@@ -11,6 +11,7 @@ import model.JSONBackupIO;
 public class App {
     public static void main(String[] args) throws Exception {
         boolean guardarOperacion = false;
+        boolean modoAscii = false;
 
         for (int i = 0; i < args.length; i++) {
             String arg = args[i];
@@ -29,6 +30,8 @@ public class App {
                     mostrarUso("Valor incorrecto");
                     return;
                 }
+            } else if ("--ascii".equals(arg)){
+                modoAscii = true;
             } else {
                 mostrarUso("Parámetro desconocido: ");
                 return;
@@ -38,7 +41,7 @@ public class App {
         IRepository repositorio = new BinaryRepository();
         IBackupIO exportador = new JSONBackupIO();
         Model modelo = new Model(repositorio, exportador, guardarOperacion);
-        BaseView vista = new InteractiveView();
+        BaseView vista = new InteractiveView(modoAscii);
         Controller controlador = new Controller(modelo, vista);
         vista.setControlador(controlador);
 
@@ -47,6 +50,6 @@ public class App {
 
     private static void mostrarUso(String motivo) {
         System.err.println("Error: " + motivo);
-        System.err.println("Uso: java -jar germina.jar [--save each|exit]");
+        System.err.println("Uso: java -jar germina.jar [--save each|exit] [--ascii]");
     }
 }
