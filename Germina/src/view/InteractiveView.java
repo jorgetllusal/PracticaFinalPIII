@@ -172,7 +172,7 @@ public class InteractiveView extends BaseView{
             try{
                 return LocalDate.parse(entrada, formatoFecha);
             } catch (DateTimeParseException e){
-                System.out.println("Debe ser formato dd/mm/yyyy");
+                System.out.println("Debe ser formato dd/MM/yyyy");
             }
         }
     }
@@ -415,7 +415,7 @@ public class InteractiveView extends BaseView{
             try{
                 return LocalDate.parse(entrada, formatoFecha);
             } catch (DateTimeParseException e){
-                System.out.println("Debe ser dd/mm/yyyy");
+                System.out.println("Debe ser dd/MM/yyyy");
             }
         }
     }
