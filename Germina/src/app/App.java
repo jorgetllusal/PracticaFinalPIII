@@ -33,7 +33,7 @@ public class App {
             } else if ("--ascii".equals(arg)){
                 modoAscii = true;
             } else {
-                mostrarUso("Parámetro desconocido: ");
+                mostrarUso("Parámetro desconocido: "+arg);
                 return;
             }
         }

@@ -12,11 +12,7 @@ import model.RepositoryException;
 import model.Tarea;
 import model.TareaCultivo;
 import model.TipoTarea;
-import model.Tarea;
-import model.TipoTarea;
-
 import java.util.UUID;
-import java.util.prefs.BackingStoreException;
 
 public class Controller {
     private Model modelo;
@@ -56,7 +52,7 @@ public class Controller {
     }
 
     public List<Cultivo> getCultivosOrdenadosPorFecha() throws RepositoryException {
-        return modelo.getCultivosOrdenadorPorFecha();
+        return modelo.getCultivosOrdenadosPorFecha();
     }
 
     public List<String> getBancales() throws RepositoryException {

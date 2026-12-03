@@ -36,12 +36,12 @@ public class CalendarMenu {
         this.formatoFecha = formatoFecha;
         this.referencia = controlador.hoy();
         this.filtroBancal = null;
-        this.filtroTipo = nullM
+        this.filtroTipo = null;
         this.vistaMensual = true;
     }
 
     public void ejecutar(){
-        boolean voler = false;
+        boolean salir = false;
         while (!salir){
             dibujarCalendario();
             System.out.println("\n===CALENDARIO===");
@@ -56,8 +56,8 @@ public class CalendarMenu {
             System.out.println("9. Quitar filtros");
             System.out.println("0. Volver al menú");
 
-            int opcion = leerEnteroEnRango("Opción: ", 0, 6);
-            switch (opcion) {
+            int op = leerEnteroEnRango("Opción: ", 0, 9);
+            switch (op) {
                 case 1:
                     vistaMensual = true;
                     break;
@@ -77,7 +77,7 @@ public class CalendarMenu {
                     referencia = controlador.hoy();
                     break;
                 case 7:
-                    seleccionarFiltroBanca();
+                    seleccionarFiltroBancal();
                     break;
                 case 8:
                     seleccionarFiltroTipo();

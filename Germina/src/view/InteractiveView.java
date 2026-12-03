@@ -1,5 +1,4 @@
 package view;
-//import java.sql.Date;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
@@ -16,20 +15,18 @@ import model.Tarea;
 import model.TareaCultivo;
 import model.TipoTarea;
 
-//import javax.swing.JSpinner.NumberEditor;
-
 public class InteractiveView extends BaseView{
     private Scanner sc;
     private DateTimeFormatter formatoFecha;
     private boolean modoAscii;
 
-    //public InteractiveView(){
-    //    this(false);
-    //}
+    public InteractiveView(){
+        this(false);
+    }
 
-    public InteractiveView() {
+    public InteractiveView(boolean modoAscii) {
         this.sc = new Scanner(System.in);
-        this.formatoFecha = DateTimeFormatter.ofPattern("dd/mm/yyyy");
+        this.formatoFecha = DateTimeFormatter.ofPattern("dd/MM/yyyy");
         this.modoAscii = modoAscii;
     }
 
@@ -47,7 +44,7 @@ public class InteractiveView extends BaseView{
             System.out.println("7. Calendario");
             System.out.println("0. Salir");
 
-            int op = leerEnteroEnRango("Elige una opcion: ", 0, 3);
+            int op = leerEnteroEnRango("Elige una opcion: ", 0, 7);
             switch (op){
                 case 1:
                     nuevoCultivo();
@@ -511,7 +508,7 @@ public class InteractiveView extends BaseView{
             System.out.println((i + 1) + ". " + tipos[i]);
         }
         int numActual = actual.ordinal() + 1;
-        int sel = leerEnteroOpcionalEnRango("Elige tipo [" + numActual + " - " + actual + "]: ", numActual, 1, tipos.length);
+        int sel = leerEnteroOpcionalEnRango("Elige tipo [" + numActual + " - " + actual + "]: ", 1, tipos.length, numActual);
         return tipos[sel - 1];
     }
 

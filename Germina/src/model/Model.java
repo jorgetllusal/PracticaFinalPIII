@@ -35,7 +35,7 @@ public class Model {
         return guardado;
     }
 
-    public List<Cultivo> getCultivosOrdenadorPorFecha() throws RepositoryException {
+    public List<Cultivo> getCultivosOrdenadosPorFecha() throws RepositoryException {
         ArrayList<Cultivo> lista = repositorio.getTodosLosCultivos();
         Collections.sort(lista, new Comparator<Cultivo>(){
             @Override
