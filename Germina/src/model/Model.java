@@ -74,9 +74,8 @@ public class Model {
             if (b !=null && !b.isEmpty() && !bancales.contains(b)){
                 bancales.add(b);
             }
-            Collections.sort(bancales);
-            return bancales;
         }
+        Collections.sort(bancales);
         return bancales;
     }
 
@@ -138,7 +137,7 @@ public class Model {
         return LocalDate.now();
     }
 
-    public void generarTareas(Cultivo cultivo){
+    private void generarTareas(Cultivo cultivo){
         LocalDate siembra = cultivo.getFechaSiembra();
         int diasCosecha = cultivo.getDiasHastaCosecha();
         int cadaDias = cultivo.getRiegoCadaDias();
